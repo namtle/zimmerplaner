@@ -83,7 +83,7 @@ const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:183,wB:100,wS:90,wH:120,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,
   items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},{t:"mirror",x:390.5,z:40,r:-90},
     {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
-    {t:"led",x:195,z:371.6,r:180,y:93},{t:"sidetable",x:365,z:336,r:0},{t:"nightstandB",x:22,z:158,r:90}]};
+    {t:"led",x:195,z:371.6,r:180,y:93},{t:"sidetable",x:365,z:336,r:0},{t:"nightstandB",x:22,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
 const KEY="zimmerplaner-raum";
 let S=structuredClone(DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
@@ -99,6 +99,7 @@ if(S.v<9){if(!S.items.some(i=>i.t=="nightstandB"))S.items.push({t:"nightstandB",
 if(S.v<10){S.items=S.items.filter(i=>i.t!="beanbag");S.v=10} // Sitzsack entfernt
 if(S.v<11){let n=0;S.items=S.items.filter(i=>i.t!="sidetable"||!n++);S.v=11} // doppelten Beistelltisch entfernen
 S.items=S.items.filter(i=>i.t!="tv"); // verworfener Fernseher-Entwurf (Branch entwurf-fernseher)
+if(S.v<13){if(!S.items.some(i=>i.t=="sunlamp"))S.items.push({t:"sunlamp",x:208,z:62,r:0,y:72});S.v=13} // Sonnenlampe auf dem Schreibtisch (v12 war der verworfene Fernseher)
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
@@ -657,6 +658,23 @@ function makeSideTable(){ // Satztische: hoher Eichentisch mit Messingkante + ni
   const b1=part(g,B(14,2.2,10),M({color:"#8a6f55",roughness:.8}),lx+3,35.1,lz+3);b1.rotation.y=.3;
   const b2=part(g,B(12,1.8,9),M({color:"#9aa88c",roughness:.8}),lx+3,37.1,lz+3);b2.rotation.y=.1;
   return g}
+function makeSunLamp(){ // Sonnenlampe (Sunset-Lampe) Messing/creme, steht auf dem Schreibtisch und wirft einen orangen Lichtkreis an die Wand dahinter
+  const g=new THREE.Group(),brass=M({color:"#c9a45c",metalness:.85,roughness:.3}),cr=M({color:"#efe6d6",roughness:.4});
+  part(g,new THREE.CylinderGeometry(7,7.5,1.6,28),cr,0,.8,0);
+  part(g,new THREE.CylinderGeometry(.6,.6,30,10),brass,0,16,0);
+  const hd=new THREE.Group();hd.position.set(0,32,0);hd.rotation.x=.9;hd.rotation.y=.3;g.add(hd); // Kopf schräg nach oben zur Wand
+  part(hd,new THREE.CylinderGeometry(5.5,5.5,9,28),brass,0,0,0).rotation.x=Math.PI/2;
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(5,28),new THREE.MeshBasicMaterial({color:"#ffb36b"}));lens.position.z=-4.6;lens.rotation.y=Math.PI;hd.add(lens);
+  // Lichtkreis an der Wand: Verlauf von glühendem Orange zu transparent
+  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),gr=x.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,"rgba(255,140,60,.95)");gr.addColorStop(.45,"rgba(255,110,45,.85)");gr.addColorStop(.62,"rgba(255,120,60,.45)");gr.addColorStop(1,"rgba(255,150,90,0)");
+  x.fillStyle=gr;x.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  glow.position.set(-50,92,-61.2);glow.raycast=()=>{};g.add(glow);
+  const l=new THREE.PointLight(0xff8a3c,.5,170,2);l.position.set(-50,92,-45);g.add(l);
+  hd.rotation.y=.55; // Kopf zum Lichtkreis gedreht
+  return g}
 function makeNightstandB(){ // Nachttisch helle Eiche 45×40×48 mit Schublade, Keramik-Pilzlampe creme
   const g=new THREE.Group(),w=M({color:"#c9a27a",roughness:.6}),seam=M({color:"#8a6a4a",roughness:.8}),
     brass=M({color:"#c9a45c",metalness:.85,roughness:.3});
@@ -675,7 +693,7 @@ function makeNightstandB(){ // Nachttisch helle Eiche 45×40×48 mit Schublade, 
   part(g,RB(15,2.4,21,.4),M({color:"#9aa88c",roughness:.8}),10,49.2,5);
   part(g,new THREE.CylinderGeometry(3,3,6,20),M({color:"#f3ede3",roughness:.9}),10,53.4,5);
   return g}
-const MODELS={nightstandB:{name:"Nachttisch Eiche",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Schrank 200×66×202",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
+const MODELS={sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch Eiche",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Schrank 200×66×202",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
 let items=[],sel=null;
 const selBox=new THREE.BoxHelper(undefined,0x0058a3);selBox.visible=false;scene.add(selBox);
 function initItems(){
