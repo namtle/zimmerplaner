@@ -679,8 +679,8 @@ function makeSideTable(){ // Satztische: hoher Eichentisch mit Messingkante + ni
   const b1=part(g,B(14,2.2,10),M({color:"#8a6f55",roughness:.8}),lx+3,35.1,lz+3);b1.rotation.y=.3;
   const b2=part(g,B(12,1.8,9),M({color:"#9aa88c",roughness:.8}),lx+3,37.1,lz+3);b2.rotation.y=.1;
   return g}
-function makePrinter(){ // HP OfficeJet 8020 (weiß/grau, ca. 46×34×23) auf kleiner weißer Kommode 50×40×55 mit offenem Papierfach
-  const g=new THREE.Group(),w=M({color:"#f1efeb",roughness:.5}),
+function makePrinter(){ // HP OfficeJet 8020 (weiß/grau, ca. 46×34×23) auf kleiner beiger Kommode 50×40×55 mit offenem Papierfach
+  const g=new THREE.Group(),w=M({color:"#cfc6b5",roughness:.6}),
     wh=M({color:"#f2f2f0",roughness:.45}),lg=M({color:"#c4c6c9",roughness:.5}),dg=M({color:"#5d6064",roughness:.5}),pap=M({color:"#fbfbf8",roughness:.9});
   // Schrank
   part(g,RB(50,4,40,.8),w,0,53,0);part(g,RB(50,2.5,40,.6),w,0,10,0);
@@ -715,8 +715,8 @@ function makeSunLamp(){ // Sonnenlampe (Sunset-Lampe) Messing/creme, steht auf d
   const l=new THREE.PointLight(0xff8a3c,.5,170,2);l.position.set(-50,92,-45);g.add(l);
   hd.rotation.y=.55; // Kopf zum Lichtkreis gedreht
   return g}
-function makeNightstandB(){ // Nachttisch weiß 45×40×48 mit Schublade, Messinggriff, Keramik-Pilzlampe creme
-  const g=new THREE.Group(),w=M({color:"#f1efeb",roughness:.5}),seam=M({color:"#c9c5be",roughness:.8}),
+function makeNightstandB(){ // Nachttisch beige 45×40×48 mit Schublade, Messinggriff, Keramik-Pilzlampe creme
+  const g=new THREE.Group(),w=M({color:"#cfc6b5",roughness:.6}),seam=M({color:"#a99f8d",roughness:.8}),
     brass=M({color:"#c9a45c",metalness:.85,roughness:.3});
   part(g,RB(45,30,40,1),w,0,33,0);                       // Korpus
   for(const sx of[-1,1])for(const sz of[-1,1]){const l=part(g,new THREE.CylinderGeometry(1.4,1,18,10),w,sx*18,9,sz*15);l.rotation.z=sx*.06;l.rotation.x=-sz*.06}
@@ -733,7 +733,7 @@ function makeNightstandB(){ // Nachttisch weiß 45×40×48 mit Schublade, Messin
   part(g,RB(15,2.4,21,.4),M({color:"#9aa88c",roughness:.8}),10,49.2,5);
   part(g,new THREE.CylinderGeometry(3,3,6,20),M({color:"#f3ede3",roughness:.9}),10,53.4,5);
   return g}
-const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch weiß",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank offen 200×58×201, beige",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
+const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch beige",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank offen 200×58×201, beige",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
 let items=[],sel=null;
 const selBox=new THREE.BoxHelper(undefined,0x0058a3);selBox.visible=false;scene.add(selBox);
 function initItems(){
