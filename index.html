@@ -81,7 +81,7 @@ const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104,
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:183,wB:100,wS:90,wH:120,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,
-  items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},{t:"mirror",x:390.5,z:40,r:-90},
+  items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
     {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
     {t:"led",x:195,z:371.6,r:180,y:93},{t:"sidetable",x:365,z:336,r:0},{t:"nightstandB",x:22,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
 const KEY="zimmerplaner-raum";
@@ -100,6 +100,7 @@ if(S.v<10){S.items=S.items.filter(i=>i.t!="beanbag");S.v=10} // Sitzsack entfern
 if(S.v<11){let n=0;S.items=S.items.filter(i=>i.t!="sidetable"||!n++);S.v=11} // doppelten Beistelltisch entfernen
 S.items=S.items.filter(i=>i.t!="tv"); // verworfener Fernseher-Entwurf (Branch entwurf-fernseher)
 if(S.v<13){if(!S.items.some(i=>i.t=="sunlamp"))S.items.push({t:"sunlamp",x:208,z:62,r:0,y:72});S.v=13} // Sonnenlampe auf dem Schreibtisch (v12 war der verworfene Fernseher)
+if(S.v<14){S.items=S.items.filter(i=>i.t!="mirror");S.v=14} // Spiegel entfernt
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
