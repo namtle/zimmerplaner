@@ -83,7 +83,7 @@ const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:183,wB:100,wS:90,wH:120,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,
   items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},{t:"mirror",x:390.5,z:40,r:-90},
     {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
-    {t:"led",x:195,z:371.6,r:180,y:93},{t:"beanbag",x:296,z:328,r:180},{t:"sidetable",x:365,z:336,r:0},{t:"nightstandB",x:22,z:158,r:90}]};
+    {t:"led",x:195,z:371.6,r:180,y:93},{t:"sidetable",x:365,z:336,r:0},{t:"nightstandB",x:22,z:158,r:90}]};
 const KEY="zimmerplaner-raum";
 let S=structuredClone(DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
@@ -96,6 +96,7 @@ if(S.v<6){const weg=["sideboard","lamp","nightstand","plantS","curtain"];S.items
 if(S.v<7){S.items.push(...DEF.items.filter(i=>["lowboard","led","sconce"].includes(i.t)&&!S.items.some(j=>j.t==i.t&&j.z==i.z)).map(i=>({...i})));S.v=7}
 if(S.v<8){S.items=S.items.filter(i=>i.t!="lowboard"&&i.t!="sconce");if(!S.items.some(i=>i.t=="beanbag"))S.items.push({t:"beanbag",x:296,z:328,r:180},{t:"sidetable",x:365,z:336,r:0});S.v=8}
 if(S.v<9){if(!S.items.some(i=>i.t=="nightstandB"))S.items.push({t:"nightstandB",x:22,z:158,r:90});S.v=9}
+if(S.v<10){S.items=S.items.filter(i=>i.t!="beanbag");S.v=10} // Sitzsack entfernt
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
