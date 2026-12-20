@@ -463,7 +463,7 @@ function makeDesk(){ // Schreibtisch 180×80, weiße Platte, graues Metall-C-Fu�
 }
 function makeWardrobe(){ // Schiebetürenschrank 200×66×202, dunkelgrau, je Tür 4 Felder
   const g=new THREE.Group(),W=200,D=66,H=202;
-  const car=M({color:"#323131",roughness:.7}),pan=M({color:"#353232",roughness:.3}),frm=M({color:"#141414",roughness:.5}),rail=M({color:"#b9bbbd",metalness:.3,roughness:.4});
+  const car=M({color:"#eeece8",roughness:.7}),pan=M({color:"#f3f1ed",roughness:.3}),frm=M({color:"#d6d2cb",roughness:.5}),rail=M({color:"#b9bbbd",metalness:.3,roughness:.4});
   part(g,B(W,H-4,D-7),car,0,(H-4)/2,-3.5);
   part(g,B(W,3,D),rail,0,H-1.5,0);
   part(g,B(W-2,5,1),frm,0,2.5,D/2-5.5);
