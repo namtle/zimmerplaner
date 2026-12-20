@@ -416,7 +416,7 @@ function blob(g,op){const b=new THREE.Box3().setFromObject(g),w=(b.max.x-b.min.x
   m.geometry.boundingBox=new THREE.Box3(new THREE.Vector3(),new THREE.Vector3());m.userData.blob=1;g.add(m)}
 function makeBed(){ // Boxspringbett 180×200, grauer Stoff, Kopfteil mit Knöpfen
   const g=new THREE.Group(),W=clamp(S.bw||140,80,220),L=200,HB=clamp(S.hb||125,80,200);
-  const fab=FM("#5c5f64"),dark=M({color:"#262626",roughness:.6}),wht=FM("#f3f1ec",{bumpScale:.15}),
+  const fab=FM("#3b3c3f"),dark=M({color:"#262626",roughness:.6}),wht=FM("#f3f1ec",{bumpScale:.15}),
     // Bettwäsche: Leinen in Salbeigrün, Kissen warmweiß, Zierkissen Terrakotta, Plaid Hafer
     duv=FM("#7d9270",{bumpScale:.3}),pil=FM("#f1ece2",{bumpScale:.2}),cus=FM("#c27a5a",{bumpScale:.4}),thr=FM("#cbb99a",{bumpScale:.6});
   for(const sx of[-1,1]){const x=sx*W/4;
@@ -461,7 +461,7 @@ function makeDesk(){ // Schreibtisch 180×80, weiße Platte, graues Metall-C-Fu�
 }
 function makeWardrobe(){ // Schiebetürenschrank 200×66×202, dunkelgrau, je Tür 4 Felder
   const g=new THREE.Group(),W=200,D=66,H=202;
-  const car=M({color:"#4a4747",roughness:.7}),pan=M({color:"#4b4646",roughness:.3}),frm=M({color:"#141414",roughness:.5}),rail=M({color:"#b9bbbd",metalness:.3,roughness:.4});
+  const car=M({color:"#323131",roughness:.7}),pan=M({color:"#353232",roughness:.3}),frm=M({color:"#141414",roughness:.5}),rail=M({color:"#b9bbbd",metalness:.3,roughness:.4});
   part(g,B(W,H-4,D-7),car,0,(H-4)/2,-3.5);
   part(g,B(W,3,D),rail,0,H-1.5,0);
   part(g,B(W-2,5,1),frm,0,2.5,D/2-5.5);
@@ -503,20 +503,24 @@ function makeMirror(){ // Bogenspiegel 60×170, schwarzer Rahmen
 let sr=1;const rnd=()=>(sr=sr*16807%2147483647)/2147483647;
 const oak=()=>M({color:"#b98a5e",roughness:.55});
 const lampLight=(g,x,y,z,k)=>{const l=new THREE.PointLight(0xffc98a,k,320,2);l.position.set(x,y,z);g.add(l)};
-function makeRug(){ // Teppich 230×160, Hafer mit Terrakotta-Bordüre und salbeigrünem Rautenmuster
+function makeRug(){ // Teppich 230×160, flachgewebt meliert in Sand/Greige mit Rautenmuster und Terrakotta-Akzenten (pflegeleicht)
   const g=new THREE.Group(),c=document.createElement("canvas");c.width=460;c.height=320;const x=c.getContext("2d");
-  x.fillStyle="#e9e0cf";x.fillRect(0,0,460,320);
-  // feines Rautenmuster
-  x.strokeStyle="rgba(140,158,128,.35)";x.lineWidth=1.5;
-  for(let k=-320;k<460;k+=28){x.beginPath();x.moveTo(k,0);x.lineTo(k+320,320);x.stroke();x.beginPath();x.moveTo(k+320,0);x.lineTo(k,320);x.stroke()}
-  for(let i=0;i<9000;i++){x.fillStyle=`rgba(${Math.random()<.5?"120,100,80":"255,255,255"},.08)`;x.fillRect(Math.random()*460,Math.random()*320,2,2)}
-  // Rand: breite Terrakotta-Bordüre, innen dünne Salbeilinie
-  x.fillStyle="#e9e0cf";x.fillRect(0,0,460,30);x.fillRect(0,290,460,30);x.fillRect(0,0,30,320);x.fillRect(430,0,30,320);
-  x.strokeStyle="#c27a5a";x.lineWidth=8;x.strokeRect(18,18,424,284);
-  x.strokeStyle="#9aa88c";x.lineWidth=2.5;x.strokeRect(34,34,392,252);
+  x.fillStyle="#c9bca6";x.fillRect(0,0,460,320);
+  // Melange: dichte Fasern in Sand, Greige, Creme und Grau
+  const tones=["176,162,140","210,198,178","150,142,132","226,216,198","120,112,104"];
+  for(let i=0;i<26000;i++){x.fillStyle=`rgba(${tones[i%5]},.22)`;x.fillRect(Math.random()*460,Math.random()*320,2+Math.random()*3,1.5)}
+  // gewebtes Rautenmuster in Greige
+  x.strokeStyle="rgba(110,100,90,.30)";x.lineWidth=2;
+  for(let k=-320;k<460;k+=40){x.beginPath();x.moveTo(k,0);x.lineTo(k+320,320);x.stroke();x.beginPath();x.moveTo(k+320,0);x.lineTo(k,320);x.stroke()}
+  // kleine Terrakotta-Punkte in den Rauten
+  x.fillStyle="rgba(178,108,78,.55)";
+  for(let i=0;i<460;i+=40)for(let j=0;j<320;j+=40){x.beginPath();x.arc(i+20,j+20,2.4,0,Math.PI*2);x.fill()}
+  // Rand: dunkleres Greige-Band mit dünner Terrakotta-Linie
+  x.strokeStyle="#9b8f7d";x.lineWidth=20;x.strokeRect(10,10,440,300);
+  x.strokeStyle="#b26c4e";x.lineWidth=3;x.strokeRect(26,26,408,268);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   const m=new THREE.Mesh(new THREE.BoxGeometry(230,1.2,160),[FM("#ffffff",{bumpScale:.5}),FM("#ffffff",{bumpScale:.5}),M({map:t,roughness:1,bumpMap:fabTex,bumpScale:.6}),FM("#ffffff"),FM("#ffffff"),FM("#ffffff")]);
-  m.material.slice(0,2).concat(m.material.slice(3)).forEach(mm=>mm.color.set("#ddd3c2"));
+  m.material.slice(0,2).concat(m.material.slice(3)).forEach(mm=>mm.color.set("#9b8f7d"));
   m.position.y=.6;m.receiveShadow=true;g.add(m);return g}
 function makeNightstand(){ // Nachttisch Eiche 45×40×50 mit Tischlampe und Buch
   const g=new THREE.Group(),w=oak(),blk=M({color:"#1a1a1a",roughness:.5});
