@@ -416,7 +416,7 @@ function blob(g,op){const b=new THREE.Box3().setFromObject(g),w=(b.max.x-b.min.x
   m.geometry.boundingBox=new THREE.Box3(new THREE.Vector3(),new THREE.Vector3());m.userData.blob=1;g.add(m)}
 function makeBed(){ // Boxspringbett 180×200, grauer Stoff, Kopfteil mit Knöpfen
   const g=new THREE.Group(),W=clamp(S.bw||140,80,220),L=200,HB=clamp(S.hb||125,80,200);
-  const fab=FM("#3b3c3f"),dark=M({color:"#262626",roughness:.6}),wht=FM("#f3f1ec",{bumpScale:.15}),
+  const fab=FM("#28292b"),dark=M({color:"#1a1a1b",roughness:.6}),wht=FM("#f3f1ec",{bumpScale:.15}),
     // Bettwäsche: Leinen in Salbeigrün, Kissen warmweiß, Zierkissen Terrakotta, Plaid Hafer
     duv=FM("#7d9270",{bumpScale:.3}),pil=FM("#f1ece2",{bumpScale:.2}),cus=FM("#c27a5a",{bumpScale:.4}),thr=FM("#cbb99a",{bumpScale:.6});
   for(const sx of[-1,1]){const x=sx*W/4;
