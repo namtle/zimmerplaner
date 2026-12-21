@@ -90,7 +90,7 @@ const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:161.5,wB:110,wS:80,wH:150,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,ledc:"#2f4dff",
   items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
     {t:"rug",x:205,z:240,r:0},{t:"plant",x:262,z:32,r:0},
-    {t:"led",x:195,z:371.6,r:180,y:93},{t:"printer",x:362,z:330,r:-90},{t:"nightstandB",x:25,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
+    {t:"led",x:195,z:371.6,r:180,y:93},{t:"printer",x:368,z:330,r:-90},{t:"nightstandB",x:25,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
 const KEY="zimmerplaner-raum";
 let S=structuredClone(DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
@@ -108,12 +108,13 @@ if(S.v<11){let n=0;S.items=S.items.filter(i=>i.t!="sidetable"||!n++);S.v=11} // 
 S.items=S.items.filter(i=>i.t!="tv"); // verworfener Fernseher-Entwurf (Branch entwurf-fernseher)
 if(S.v<13){if(!S.items.some(i=>i.t=="sunlamp"))S.items.push({t:"sunlamp",x:208,z:62,r:0,y:72});S.v=13} // Sonnenlampe auf dem Schreibtisch (v12 war der verworfene Fernseher)
 if(S.v<14){S.items=S.items.filter(i=>i.t!="mirror");S.v=14} // Spiegel entfernt
-if(S.v<15){S.items=S.items.filter(i=>i.t!="sidetable");if(!S.items.some(i=>i.t=="printer"))S.items.push({t:"printer",x:362,z:330,r:-90});S.v=15} // Drucker statt Satztische in der Ecke
+if(S.v<15){S.items=S.items.filter(i=>i.t!="sidetable");if(!S.items.some(i=>i.t=="printer"))S.items.push({t:"printer",x:368,z:330,r:-90});S.v=15} // Drucker statt Satztische in der Ecke
   if(S.v<16){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==359)i.x=363});S.v=16} // offener Schrank nur 58 tief: an die Wand rücken
   if(S.v<17){Object.assign(S,{wW:3,wO:161.5,wB:110,wS:80,wH:150});S.v=17} // echtes Fenster: 110×150, Brüstung 80, 19,5 cm neben der Ecke
   if(S.v<18){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==363)i.x=359});S.v=18} // Schiebetüren: Schrank 66 tief
   if(S.v<19){S.items.forEach(i=>{if(i.t=="rug"&&i.x==210)i.x=205});S.v=19} // TVERSTED 240 lang: nicht unter den Schrank
   if(S.v<20){S.items.forEach(i=>{if(i.t=="nightstandB"&&i.x==22)i.x=25});S.v=20} // BORGEBY rund Ø46: Abstand zur Wand
+  if(S.v<21){S.items.forEach(i=>{if(i.t=="printer"&&i.x==362)i.x=368});S.v=21} // HAVSTA 47 tief: an die Wand
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
@@ -828,18 +829,27 @@ function makeSideTable(){ // Satztische: hoher Eichentisch mit Messingkante + ni
   const b1=part(g,B(14,2.2,10),M({color:"#8a6f55",roughness:.8}),lx+3,35.1,lz+3);b1.rotation.y=.3;
   const b2=part(g,B(12,1.8,9),M({color:"#9aa88c",roughness:.8}),lx+3,37.1,lz+3);b2.rotation.y=.1;
   return g}
-function makePrinter(){ // HP OfficeJet 8020 (weiß/grau, ca. 46×34×23) auf kleiner beiger Kommode 50×40×55 mit offenem Papierfach
-  const g=new THREE.Group(),w=M({color:"#816c4b",roughness:.6}),
-    wh=M({color:"#f2f2f0",roughness:.45}),lg=M({color:"#c4c6c9",roughness:.5}),dg=M({color:"#5d6064",roughness:.5}),pap=M({color:"#fbfbf8",roughness:.9});
-  // Schrank
-  part(g,RB(50,4,40,.8),w,0,53,0);part(g,RB(50,2.5,40,.6),w,0,10,0);
-  for(const sx of[-1,1])part(g,B(2.5,45,40),w,sx*23.75,32.5,0);
-  part(g,B(45,45,1.5),w,0,32.5,-19.25);
-  part(g,B(45,1.8,38),w,0,32,0);                               // Zwischenboden
-  for(const sx of[-1,1])for(const sz of[-1,1])part(g,new THREE.CylinderGeometry(1.2,1,9,10),w,sx*21,4.5,sz*16);
-  part(g,B(30,4,21),pap,-4,13.5,2);part(g,B(30,3,21),pap,-4,35.4,2); // Papierstapel
-  // Drucker
-  const y=55;
+function makePrinter(){ // HP OfficeJet 8020 (weiß/grau, ca. 46×34×23) auf IKEA HAVSTA Kommode mit 3 Schubladen, graubeige, 81×47×89 (massive Kiefer)
+  const g=new THREE.Group(),w=M({color:"#8a7d68",roughness:.55}),wD=M({color:"#7a6e5b",roughness:.6}),
+    wh=M({color:"#f2f2f0",roughness:.45}),lg=M({color:"#c4c6c9",roughness:.5}),dg=M({color:"#5d6064",roughness:.5});
+  // HAVSTA: Sockel mit Profil, Korpus, Platte mit Überstand
+  const W=81,D=47,H=89,pl=9,tp=3;
+  part(g,B(W-4,pl-1,D-4),wD,0,(pl-1)/2,-1);                       // Sockel (etwas zurückgesetzt)
+  part(g,RB(W-2,1.6,D-2.5,.5),w,0,pl-.2,-.5);                     // Sockelabschluss
+  for(const sx of[-1,1])part(g,B(2.2,H-pl-tp,D-3),w,sx*(W/2-2.1),pl+(H-pl-tp)/2,-1); // Seiten
+  part(g,B(W-5,H-pl-tp,1),wD,0,pl+(H-pl-tp)/2,-D/2+2);             // Rückwand
+  part(g,RB(W,tp,D,.8),w,0,H-tp/2,0);                              // Platte
+  part(g,B(W-2,1.2,1),wD,0,H-tp-.6,D/2-1.6);                       // Schattenfuge unter der Platte
+  // 3 Schubladen mit Rahmenfront (Kassette) und je 2 runden Holzknöpfen
+  const fh=(H-pl-tp-4*1.4)/3;
+  for(let i=0;i<3;i++){const y=pl+1.4+fh/2+i*(fh+1.4),fw=W-4.4,z=D/2-1.5;
+    part(g,B(fw,fh,1.8),w,0,y,z);                                  // Front
+    part(g,B(fw-9,fh-8,.6),wD,0,y,z+.95);                           // vertiefte Füllung (Schatten)
+    part(g,B(fw-10.4,fh-9.4,.6),w,0,y,z+1.15);                      // Füllung
+    for(const sx of[-1,1]){part(g,new THREE.CylinderGeometry(1.1,1.4,2.2,16),wD,sx*fw/4,y,z+2).rotation.x=Math.PI/2;
+      part(g,new THREE.SphereGeometry(1.7,16,10),w,sx*fw/4,y,z+3.4).scale.set(1,1,.6)}}
+  // Drucker oben drauf
+  const y=H;
   part(g,RB(46,17,34,1.5),wh,0,y+8.5,-1);                      // Gehäuse
   part(g,RB(45,3.5,31,1),lg,0,y+18.6,-2.2);                     // Scannerdeckel
   part(g,RB(44,1.2,8,.4),lg,0,y+20.8,-14);                      // Vorlageneinzug-Ablage
@@ -898,7 +908,7 @@ function makeNightstandB(){ // Nachttisch = IKEA BORGEBY Beistelltisch Birkenfur
   part(g,new THREE.CylinderGeometry(3,3,6,20),M({color:"#f3ede3",roughness:.9}),9,H+3,7);
   part(g,RB(21,2.4,15,.4),M({color:"#9aa88c",roughness:.8}),0,9,0);part(g,RB(19,2,13.5,.4),M({color:"#e8e0d0",roughness:.8}),1,11.2,-.5);
   return g}
-const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch IKEA BORGEBY Ø46 mit Lampe TÄRNABY",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich IKEA TVERSTED 240×170 beige",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Ficus IKEA FEJKA 170 cm",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank 200×66×202 mit beigen Schiebetüren",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
+const MODELS={printer:{name:"Kommode IKEA HAVSTA graubeige 81×47×89 mit Drucker HP OfficeJet 8020",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch IKEA BORGEBY Ø46 mit Lampe TÄRNABY",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich IKEA TVERSTED 240×170 beige",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Ficus IKEA FEJKA 170 cm",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank 200×66×202 mit beigen Schiebetüren",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
 let items=[],sel=null;
 const selBox=new THREE.BoxHelper(undefined,0x0058a3);selBox.visible=false;scene.add(selBox);
 function initItems(){
