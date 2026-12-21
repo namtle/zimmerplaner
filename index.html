@@ -63,7 +63,7 @@ canvas{display:block;touch-action:none}
   <main id="main">
     <div id="labels"></div>
     <div id="zoom"><button class="ib" id="zin" aria-label="Hineinzoomen">+</button><button class="ib" id="zout" aria-label="Herauszoomen">−</button></div>
-    <div id="hint">W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen</div>
+    <div id="hint">W A S D oder Pfeiltasten: gehen · E: Schranktür auf/zu · Ins Bild klicken: mit der Maus umsehen</div>
     <div id="bar">
       <button data-m="doll">Puppenhaus</button>
       <button data-m="top">Draufsicht</button>
@@ -429,7 +429,7 @@ $("zin").onclick=()=>zoom(.85);$("zout").onclick=()=>zoom(1.18);
 // Hinbewegen
 // Umsehen wie im Spiel: einmal ins Bild klicken, dann Maus bewegen (ohne Ziehen); Esc gibt die Maus frei
 const locked=()=>document.pointerLockElement===ren.domElement;let look=false; // look: Ersatz, falls der Browser die Maus nicht fangen lässt
-const setHint=()=>{$("hint").textContent=look?"W A S D oder Pfeiltasten: gehen · Maus bewegen: umsehen · Klicken: Umsehen aus":"W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen"};
+const setHint=()=>{$("hint").textContent=look?"W A S D oder Pfeiltasten: gehen · E: Schranktür auf/zu · Maus bewegen: umsehen · Klicken: Umsehen aus":"W A S D oder Pfeiltasten: gehen · E: Schranktür auf/zu · Ins Bild klicken: mit der Maus umsehen"};
 ren.domElement.addEventListener("pointerdown",e=>{if(mode!="walk"||locked())return;
   const fb=()=>{look=true;setHint()};
   if(look){look=false;setHint();return}
@@ -438,7 +438,7 @@ ren.domElement.addEventListener("pointerdown",e=>{if(mode!="walk"||locked())retu
 document.addEventListener("pointerlockerror",()=>{if(mode=="walk"&&!look){look=true;setHint()}});
 document.addEventListener("mousemove",e=>{if(mode!="walk"||!(locked()||look))return;
   yaw-=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0025,-1.45,1.45)});
-document.addEventListener("pointerlockchange",()=>{$("hint").textContent=locked()?"W A S D oder Pfeiltasten: gehen · Maus bewegen: umsehen · Esc: Maus freigeben":"W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen"});
+document.addEventListener("pointerlockchange",()=>{$("hint").textContent=locked()?"W A S D oder Pfeiltasten: gehen · E: Schranktür auf/zu · Maus bewegen: umsehen · Esc: Maus freigeben":"W A S D oder Pfeiltasten: gehen · E: Schranktür auf/zu · Ins Bild klicken: mit der Maus umsehen"});
 ren.domElement.addEventListener("wheel",e=>{if(mode=="walk"){keys._w=-Math.sign(e.deltaY)*12;e.preventDefault()}},{passive:false});
 addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;keys[e.key.toLowerCase()]=1;if(mode=="walk"&&e.key.startsWith("Arrow"))e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
@@ -551,25 +551,28 @@ function makeWardrobe(){ // Kleiderschrank 200×66×202, beige: Korpus 58 tief (
     part(g,B(W/2-2*t,5,1),car,cx,2.5,D/2-2);
     part(g,B(W/2-2*t,H-7,.6),back,cx,(H-7)/2+5,-D/2+.3)}
   const iw=W/2-2*t,L=-W/4,R=W/4;
-  // links: 3 Fachböden, Glasboden, Auszugstablett, 3 Schubladen
-  for(const y of[160,124])part(g,B(iw,t,D-4),car,L,y,1);
-  part(g,B(iw,1,D-4),gls,L,88,1);
-  part(g,B(iw,2,D-6),wire,L,76,2);
-  for(let i=0;i<3;i++){const y=10+i*21.5;part(g,B(iw-1,20,1.8),car,L,y+10,D/2-1.2);part(g,B(iw-6,.6,.6),wire,L,y+18.5,D/2+.1)}
-  // rechts: obere Stange mit Hemden, zwei Auszugsablagen, untere Stange mit Hosen
-  part(g,new THREE.CylinderGeometry(1,1,iw,10),rod,R,188,0).rotation.z=Math.PI/2;
-  const shirt=["#2c3a52","#eeeeec","#2c3a52","#eeeeec","#8a8d91","#33435e"];
-  shirt.forEach((c,i)=>{const x=R-iw/2+12+i*13.5,m=FM(c,{roughness:.9});
-    part(g,B(1.2,6,1.2),wire,x,184,0);part(g,B(9,82,32),m,x,142,0)});
-  for(const y of[95,84])part(g,B(iw,3,D-6),wire,R,y,2);
-  for(let i=0;i<4;i++)part(g,B(iw-14,4,10),FM(["#7d838a","#5f6670","#9aa0a6","#4a5262"][i]),R,86.5+(i%2)*1.5,-12+i*8);
-  part(g,new THREE.CylinderGeometry(1,1,iw,10),rod,R,76,0).rotation.z=Math.PI/2;
-  const pants=["#3d4148","#55595f","#6c7076","#3d4148","#5d6670","#2f3a55","#4a4e55","#2c3a52"];
-  pants.forEach((c,i)=>part(g,B(8.5,58,3),FM(c,{roughness:.9}),R-iw/2+8+i*10.8,46,0));
-  // Schiebetüren: 2 Türen à ~101 cm, je mit Mittelfuge, Alu-Schiene oben und unten
+  // Innenleben nach Foto. Links: 2 Fachböden, Boden mit Auszugsrahmen, Auszugstablett, 3 Schubladen
+  for(const y of[155,116])part(g,B(iw,t,D-4),car,L,y,1);
+  part(g,B(iw,t,D-4),car,L,86,1);part(g,B(iw,4,1.5),wire,L,83.5,D/2-3);
+  for(const sx of[-1,1])part(g,B(1.2,14,D-8),wire,L+sx*(iw/2-1),78,1);
+  part(g,B(iw-3,1.5,D-8),wire,L,70,2);part(g,B(iw-3,4,1),wire,L,72,D/2-4);
+  for(let i=0;i<3;i++){const y=4+i*20;part(g,B(iw-1,19,1.8),car,L,y+9.5,D/2-1.2);part(g,B(iw-1,1,D-6),car,L,y+.5,0);part(g,B(iw-6,.6,.6),wire,L,y+17.5,D/2+.1)}
+  // rechts: Kleiderstange mit 6 Hemden, Fachboden, 2 Hosenauszüge mit Hosen, Boden unten
+  part(g,new THREE.CylinderGeometry(1,1,iw,10),rod,R,190,0).rotation.z=Math.PI/2;
+  const shirt=[["#3a3430",58],["#6b5d52",70],["#5d7090",80],["#6f82a3",80],["#26272b",84],["#222428",84]];
+  shirt.forEach(([c,len],i)=>{const x=R-iw/2+10+i*14.5,m=FM(c,{roughness:.9});
+    part(g,B(1.2,6,1.2),wire,x,186,0);part(g,B(10,len,30),m,x,184-len/2,0)});
+  part(g,B(iw,t,D-4),car,R,93,1);
+  for(const y of[84,74]){part(g,B(iw-3,1.5,D-8),wire,R,y,2);part(g,B(iw-3,3,1),wire,R,y+1.5,D/2-4);
+    for(let k=0;k<5;k++)part(g,B(.8,.8,D-10),rod,R-iw/2+8+k*20,y+1,2)}
+  const pants=["#9b8a78","#6e6450","#7c7e80","#5b6f96","#8d8f90","#6f6a55","#4f6593","#55698f"];
+  pants.forEach((c,i)=>part(g,B(8,48,3),FM(c,{roughness:.9}),R-iw/2+8+i*10.8,49,(i%2)*4-2));
+  part(g,B(iw,t,D-4),car,R,14,1);
+  // Schiebetüren: 2 Türen à ~101 cm, je mit Mittelfuge, Alu-Schiene oben und unten; Klick auf eine Tür schiebt sie auf die andere Seite
   const dr=M({color:"#816c4b",roughness:.55}),fug=M({color:"#857a68",roughness:.8}),alu=M({color:"#bdbab3",metalness:.5,roughness:.35});
   part(out,B(W,4,8),alu,0,200,29);part(out,B(W,2,8),alu,0,1,29);
-  const door=(x,z)=>{part(out,B(101,195,1.9),dr,x,100.5,z);part(out,B(.5,195,.4),fug,x,100.5,z+1)};
+  const door=(x,z)=>{const dg=new THREE.Group();dg.position.set(x,0,z);out.add(dg);dg.userData.slide={a:x,b:-x,to:x};
+    for(const m of[part(dg,B(101,195,1.9),dr,0,100.5,0),part(dg,B(.5,195,.4),fug,0,100.5,1)])m.userData.door=dg};
   door(-W/4-.5,27.5);door(W/4+.5,30.5);
   return out;
 }
@@ -861,12 +864,13 @@ function mv(dx,dz,dy){const d=sel.userData.d;d.x+=dx;d.z+=dz;if(dy)d.y=clamp((d.
 function rot(a){if(!sel)return;const d=sel.userData.d;d.r=(d.r+a)%360;sel.rotation.y=d.r*Math.PI/180;save();check()}
 // Auswählen und Ziehen
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),floorPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hp=new THREE.Vector3();
-let fdrag=null,down=null;
+let fdrag=null,down=null,doorHit=null,moving=[];
+const toggleDoor=dg=>{const s=dg.userData.slide;s.to=s.to==s.a?s.b:s.a;if(!moving.includes(dg))moving.push(dg)};
 const setRay=e=>{const r=ren.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)};
 main.addEventListener("pointerdown",e=>{
   if(mode=="walk"||e.target!==ren.domElement)return;
   down=[e.clientX,e.clientY];setRay(e);
-  const hit=ray.intersectObjects([...items,...openings],true).find(h=>h.object.material!==ghost);if(!hit)return;
+  const hit=ray.intersectObjects([...items,...openings],true).find(h=>h.object.material!==ghost);doorHit=hit&&hit.object.userData.door||null;if(!hit)return;
   if(hit.object.userData.op){ // Fenster oder Tür entlang der Wand ziehen
     const op=hit.object.userData.op,w=G.walls[op.wall],k=op.k=="w"?"wO":"dO";
     const u=(hit.point.x-w.a[0])*w.d[0]+(hit.point.z-w.a[1])*w.d[1];
@@ -898,10 +902,17 @@ addEventListener("pointermove",e=>{
 });
 addEventListener("pointerup",e=>{
   if(odrag){odrag=null;save();return}
+  const click=down&&e.target===ren.domElement&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<4;
+  if(click&&doorHit){toggleDoor(doorHit);doorHit=null;fdrag=null;down=null;return}doorHit=null;
   if(fdrag){fdrag=null;save();return}
   if(down&&e.target===ren.domElement&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<4&&sel){sel=null;showSel()}
   down=null;
 });
+addEventListener("keydown",e=>{ // Hinbewegen: E öffnet/schließt die Schranktür, auf die du schaust
+  if(mode!="walk"||(e.key!="e"&&e.key!="E")||e.target.closest("input,select"))return;
+  ndc.set(0,0);ray.setFromCamera(ndc,cam);ray.far=250;
+  const h=ray.intersectObjects(items,true).find(h=>h.object.material!==ghost);ray.far=Infinity;
+  if(h&&h.object.userData.door)toggleDoor(h.object.userData.door)});
 addEventListener("keydown",e=>{
   if(mode=="walk"||!sel||e.target.closest("input,select"))return;
   const s=e.shiftKey?10:1,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
@@ -929,7 +940,8 @@ ro.observe(main);
 build();setMode("doll");
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());
-  if(mode=="walk")walk(dt);else ctl.update();vis();ren.render(scene,cam)})();
+  if(mode=="walk")walk(dt);else ctl.update();
+  moving=moving.filter(d=>{const s=d.userData.slide,k=Math.min(1,dt*7);d.position.x+=(s.to-d.position.x)*k;if(Math.abs(s.to-d.position.x)<.2){d.position.x=s.to;return false}return true});vis();ren.render(scene,cam)})();
 }
 }
 </script>
