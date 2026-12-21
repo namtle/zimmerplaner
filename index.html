@@ -467,7 +467,7 @@ function makeDesk(){ // Schreibtisch 180×80, weiße Platte, graues Metall-C-Fu�
 }
 function makeWardrobe(){ // Kleiderschrank 200×66×202, beige: Korpus 58 tief (links Fächer + Schubladen, rechts 2 Kleiderstangen) + 2 beige Schiebetüren
   const out=new THREE.Group(),g=new THREE.Group(),W=200,D=58,H=201,t=1.8;g.position.z=-4;out.add(g);
-  const car=M({color:"#cfc6b5",roughness:.7}),back=M({color:"#c3b9a6",roughness:.8}),
+  const car=M({color:"#816c4b",roughness:.7}),back=M({color:"#998e7b",roughness:.8}),
     gls=M({color:"#d9d6cf",roughness:.15,transparent:true,opacity:.55}),
     rod=M({color:"#e8e8e6",metalness:.4,roughness:.3}),wire=M({color:"#b9b2a4",roughness:.5});
   // Korpus: zwei 100er-Elemente
@@ -494,7 +494,7 @@ function makeWardrobe(){ // Kleiderschrank 200×66×202, beige: Korpus 58 tief (
   const pants=["#3d4148","#55595f","#6c7076","#3d4148","#5d6670","#2f3a55","#4a4e55","#2c3a52"];
   pants.forEach((c,i)=>part(g,B(8.5,58,3),FM(c,{roughness:.9}),R-iw/2+8+i*10.8,46,0));
   // Schiebetüren: 2 Türen à ~101 cm, je mit Mittelfuge, Alu-Schiene oben und unten
-  const dr=M({color:"#c3b9a7",roughness:.55}),fug=M({color:"#a39985",roughness:.8}),alu=M({color:"#bdbab3",metalness:.5,roughness:.35});
+  const dr=M({color:"#816c4b",roughness:.55}),fug=M({color:"#857a68",roughness:.8}),alu=M({color:"#bdbab3",metalness:.5,roughness:.35});
   part(out,B(W,4,8),alu,0,200,29);part(out,B(W,2,8),alu,0,1,29);
   const door=(x,z)=>{part(out,B(101,195,1.9),dr,x,100.5,z);part(out,B(.5,195,.4),fug,x,100.5,z+1)};
   door(-W/4-.5,27.5);door(W/4+.5,30.5);
@@ -687,7 +687,7 @@ function makeSideTable(){ // Satztische: hoher Eichentisch mit Messingkante + ni
   const b2=part(g,B(12,1.8,9),M({color:"#9aa88c",roughness:.8}),lx+3,37.1,lz+3);b2.rotation.y=.1;
   return g}
 function makePrinter(){ // HP OfficeJet 8020 (weiß/grau, ca. 46×34×23) auf kleiner beiger Kommode 50×40×55 mit offenem Papierfach
-  const g=new THREE.Group(),w=M({color:"#cfc6b5",roughness:.6}),
+  const g=new THREE.Group(),w=M({color:"#816c4b",roughness:.6}),
     wh=M({color:"#f2f2f0",roughness:.45}),lg=M({color:"#c4c6c9",roughness:.5}),dg=M({color:"#5d6064",roughness:.5}),pap=M({color:"#fbfbf8",roughness:.9});
   // Schrank
   part(g,RB(50,4,40,.8),w,0,53,0);part(g,RB(50,2.5,40,.6),w,0,10,0);
@@ -723,7 +723,7 @@ function makeSunLamp(){ // Sonnenlampe (Sunset-Lampe) Messing/creme, steht auf d
   hd.rotation.y=.55; // Kopf zum Lichtkreis gedreht
   return g}
 function makeNightstandB(){ // Nachttisch beige 45×40×48 mit Schublade, Messinggriff, Keramik-Pilzlampe creme
-  const g=new THREE.Group(),w=M({color:"#cfc6b5",roughness:.6}),seam=M({color:"#a99f8d",roughness:.8}),
+  const g=new THREE.Group(),w=M({color:"#816c4b",roughness:.6}),seam=M({color:"#857a68",roughness:.8}),
     brass=M({color:"#c9a45c",metalness:.85,roughness:.3});
   part(g,RB(45,30,40,1),w,0,33,0);                       // Korpus
   for(const sx of[-1,1])for(const sz of[-1,1]){const l=part(g,new THREE.CylinderGeometry(1.4,1,18,10),w,sx*18,9,sz*15);l.rotation.z=sx*.06;l.rotation.x=-sz*.06}
