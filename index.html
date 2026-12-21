@@ -34,6 +34,7 @@ canvas{display:block;touch-action:none}
 #bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:2px;background:#fff;border-radius:32px;padding:6px;box-shadow:0 2px 10px #0002;max-width:calc(100% - 24px);overflow-x:auto}
 #bar button,#bar select{border:0;background:none;height:44px;padding:0 16px;border-radius:22px;font:600 15px system-ui,sans-serif;cursor:pointer;white-space:nowrap;color:#111;flex:none}
 #bar button:hover,#bar select:hover{background:#f0f0f0}
+#bar input[type=color]{width:44px;height:44px;border:0;border-radius:22px;padding:6px;background:none;cursor:pointer;flex:none}
 #bar .on{background:#111;color:#fff}#bar .on:hover{background:#333}
 #hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;display:none;white-space:nowrap}
 #sel{position:absolute;left:16px;top:16px;display:none;align-items:center;gap:2px;flex-wrap:wrap;background:#fff;border-radius:24px;padding:4px 6px 4px 16px;box-shadow:0 1px 6px #0003;max-width:calc(100% - 90px)}
@@ -68,6 +69,8 @@ canvas{display:block;touch-action:none}
       <button data-m="top">Draufsicht</button>
       <select id="side" aria-label="Seitenansichten"></select>
       <button data-m="walk">Hinbewegen</button>
+      <button id="night" title="Nachtmodus: Licht aus, LED-Decke an">Nachtmodus</button>
+      <input type="color" id="ledc" title="LED-Farbe" aria-label="LED-Farbe">
     </div>
     <div id="sel"></div>
     <div id="err">Die 3D-Ansicht braucht eine Internetverbindung (three.js wird geladen).</div>
@@ -80,7 +83,7 @@ canvas{display:block;touch-action:none}
 const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104,
-  dW:0,dO:274,dB:80,dH:200,wW:3,wO:161.5,wB:110,wS:80,wH:150,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,
+  dW:0,dO:274,dB:80,dH:200,wW:3,wO:161.5,wB:110,wS:80,wH:150,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,ledc:"#2f4dff",
   items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
     {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
     {t:"led",x:195,z:371.6,r:180,y:93},{t:"printer",x:362,z:330,r:-90},{t:"nightstandB",x:22,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
@@ -320,6 +323,7 @@ function build(){
   const sv=$("side").value;
   $("side").innerHTML='<option value="">Seitenansichten</option>'+G.walls.filter(w=>w.len>=1).map(w=>`<option value="${w.i}">${NAMES[w.i]}</option>`).join("");
   $("side").value=mode=="side"?sv:"";
+  buildDeck();applyNight();
   info();
   if(window.afterBuild)afterBuild();
 }
@@ -335,6 +339,67 @@ $("form").addEventListener("input",e=>{
   S[k]=(k=="wc"||k=="fl")?e.target.value:(+e.target.value||0);
   save();try{build()}catch(err){console.error(err)}
 });
+
+// ---------- Decke: abgehängte Insel mit LED-Rand, Mittelmuster mit LED-Hinterleuchtung, Ringleuchte, 6 Spots ----------
+let deck=null,nightL=[],night=false;
+const ledMat=new THREE.MeshBasicMaterial({color:"#e9e9e9"}),deckMat=M({color:"#f7f7f5",roughness:.9}),
+  lampBlk=M({color:"#1d1d1d",roughness:.5}),lampWh=M({color:"#f4f4f2",roughness:.7,side:THREE.DoubleSide});
+function roundShape(pts,r){const s=new THREE.Shape(),n=pts.length;
+  for(let i=0;i<n;i++){const p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n],
+    da=Math.hypot(a[0]-p[0],a[1]-p[1]),db=Math.hypot(b[0]-p[0],b[1]-p[1]),k=Math.min(r,da/2,db/2),
+    p1=[p[0]+(a[0]-p[0])/da*k,p[1]+(a[1]-p[1])/da*k],p2=[p[0]+(b[0]-p[0])/db*k,p[1]+(b[1]-p[1])/db*k];
+    i?s.lineTo(p1[0],-p1[1]):s.moveTo(p1[0],-p1[1]);s.quadraticCurveTo(p[0],-p[1],p2[0],-p2[1])}
+  return s}
+function buildDeck(){
+  nightL=[];deck=new THREE.Group();room.add(deck);
+  const H=S.H,I=18,dr=8,NX=G.P[0][0],NY=G.P[4][1],sw=G.walls[S.sw];
+  const zMax=(S.sw==2&&sw&&S.knee<S.H)?G.D-S.sd:G.D;if(zMax-2*I<60)return;
+  // Insel (Grundriss x/z, Nische oben links ausgespart)
+  const pts=NX>1&&NY>1?[[NX+I,I],[G.W-I,I],[G.W-I,zMax-I],[I,zMax-I],[I,NY+I],[NX+I,NY+I]]:[[I,I],[G.W-I,I],[G.W-I,zMax-I],[I,zMax-I]];
+  const isl=new THREE.Mesh(new THREE.ExtrudeGeometry(roundShape(pts,16),{depth:dr,bevelEnabled:false,curveSegments:8}),deckMat);
+  isl.rotation.x=-Math.PI/2;isl.position.y=H-dr;isl.receiveShadow=true;deck.add(isl);
+  // LED-Band rund um die Insel (leuchtet an die Decke darüber)
+  const big=roundShape(pts.map(([x,z])=>[x+(x<G.W/2?-4:4),z+(z<zMax/2?-4:4)]),20);
+  const inner=roundShape(pts,16);big.holes.push(new THREE.Path(inner.getPoints(8)));
+  const band=new THREE.Mesh(new THREE.ShapeGeometry(big,8),ledMat);band.rotation.x=-Math.PI/2;band.position.y=H-.3;deck.add(band);
+  // Mittelmuster (aus dem Foto vermessen), Mitte der Insel
+  const cx=(I+G.W-I)/2,cz=(I+zMax-I)/2,yb=H-dr;
+  const pc=(u1,u2,v1,v2,th)=>{const w=v2-v1,d=u2-u1,x=cx+(v1+v2)/2,z=cz+(u1+u2)/2;
+    const m=new THREE.Mesh(B(w,th,d),deckMat);m.position.set(x,yb-th/2,z);deck.add(m);
+    const h=new THREE.Mesh(new THREE.PlaneGeometry(w+5,d+5),ledMat);h.rotation.x=Math.PI/2;h.position.set(x,yb-.2,z);deck.add(h)};
+  pc(-66,-46,-68,64,4);pc(-46,4,-68,-46,4);pc(9,40,-62,-41,4);pc(45,67,-58,68,4);pc(-42,-17,50,64,4);pc(-13,45,50,68,4);
+  pc(-45,41,-45,51,2.5);pc(-41,37,-36,47,5);
+  // Ringleuchte: schwarzer Rand, weiß innen
+  const lp=new THREE.Group();lp.position.set(cx+(-36+47)/2,yb-5-6,cz+(-41+37)/2);deck.add(lp);
+  const cyl=(r,h,mt,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48,1,true),mt);m.position.y=y;lp.add(m)};
+  cyl(32,12,lampWh,0);cyl(22,12,lampWh,0);
+  for(const y of[-6,6])for(const r of[32,22]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.7,6,48),lampBlk);t.rotation.x=Math.PI/2;t.position.y=y;lp.add(t)}
+  const an=new THREE.Mesh(new THREE.RingGeometry(22,32,48),lampWh);an.rotation.x=Math.PI/2;an.position.y=-6;lp.add(an);
+  const dm=new THREE.Mesh(new THREE.SphereGeometry(16,32,12,0,Math.PI*2,0,Math.PI/2),lampWh);dm.position.y=-2;lp.add(dm);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(3,3,3,16),lampBlk);hub.position.y=-2;lp.add(hub);
+  // 6 Einbauspots
+  const zs=[I+26,zMax-I-26],xs=[I+46,cx,G.W-I-46];
+  for(const x of xs)for(const z of zs){
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,1,20),metal);r.position.set(x,yb-.5,z);deck.add(r);
+    const e=new THREE.Mesh(new THREE.CircleGeometry(2.8,20),ledMat);e.rotation.x=Math.PI/2;e.position.set(x,yb-1.05,z);deck.add(e);
+    const l=new THREE.SpotLight(0xffffff,0,420,.62,.7,2);l.position.set(x,yb-2,z);l.target.position.set(x,0,z);room.add(l,l.target);nightL.push([l,1.1])}
+  // Licht vom LED-Band und vom Muster
+  for(const[x,z]of[[G.W*.2,I],[G.W*.5,I],[G.W*.8,I],[G.W*.2,zMax-I],[G.W*.5,zMax-I],[G.W*.8,zMax-I],[I,zMax*.6],[G.W-I,zMax*.5]]){
+    const l=new THREE.PointLight(0xffffff,0,260,2);l.position.set(x,H-12,z);room.add(l);nightL.push([l,.45])}
+  {const l=new THREE.PointLight(0xffffff,0,300,2);l.position.set(cx,yb-14,cz);room.add(l);nightL.push([l,.6])}
+}
+const envTex=scene.environment,bgDay=scene.background.clone(),bgNight=new THREE.Color("#16181e");
+function applyNight(){
+  const c=new THREE.Color(S.ledc||"#2f4dff");
+  for(const[l,k]of nightL){l.color.copy(c);l.intensity=night?k:0}
+  ledMat.color.set(night?c:new THREE.Color("#e9e9e9"));
+  sun.intensity=night?0:1.25;hemi.intensity=night?.05:.18;hemi.color.set(night?"#5a6280":"#ffffff");
+  if(scene.environment!==(night?null:envTex)){scene.environment=night?null:envTex;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
+  scene.background=night?bgNight:bgDay;
+  $("night").classList.toggle("on",night);$("ledc").style.display=night?"":"none";$("ledc").value=S.ledc||"#2f4dff";
+}
+$("night").onclick=()=>{night=!night;applyNight()};
+$("ledc").oninput=e=>{S.ledc=e.target.value;save();applyNight()};
 
 // ---------- Ansichten ----------
 let mode="doll",yaw=0,pitch=0;const keys={};
@@ -386,7 +451,7 @@ function vis(){
   const p=cam.position,walk=mode=="walk",hid={};
   for(const q of parts){const h=!walk&&tmp.copy(p).sub(q.c).dot(q.n)<0;hid[q.i]=h;q.objs.forEach(o=>ghostify(o,h))}
   for(const q of posts)ghostify(q.m,q.w.every(i=>hid[i]!==false));
-  ceiling.material=walk?ceilMat:ghost;
+  ceiling.material=walk?ceilMat:ghost;if(deck)deck.visible=walk;
   if(roof){const inn=walk||tmp.copy(p).sub(roof.userData.c).dot(roof.userData.n)>0;
     roofMat.opacity=inn?1:.22;roofMat.depthWrite=inn;roof.userData.edge.visible=!walk}
   const rect=ren.domElement.getBoundingClientRect();
