@@ -81,7 +81,7 @@ const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104,
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:161.5,wB:110,wS:80,wH:150,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,
-  items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:363,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
+  items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
     {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
     {t:"led",x:195,z:371.6,r:180,y:93},{t:"printer",x:362,z:330,r:-90},{t:"nightstandB",x:22,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
 const KEY="zimmerplaner-raum";
@@ -104,6 +104,7 @@ if(S.v<14){S.items=S.items.filter(i=>i.t!="mirror");S.v=14} // Spiegel entfernt
 if(S.v<15){S.items=S.items.filter(i=>i.t!="sidetable");if(!S.items.some(i=>i.t=="printer"))S.items.push({t:"printer",x:362,z:330,r:-90});S.v=15} // Drucker statt Satztische in der Ecke
   if(S.v<16){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==359)i.x=363});S.v=16} // offener Schrank nur 58 tief: an die Wand rücken
   if(S.v<17){Object.assign(S,{wW:3,wO:161.5,wB:110,wS:80,wH:150});S.v=17} // echtes Fenster: 110×150, Brüstung 80, 19,5 cm neben der Ecke
+  if(S.v<18){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==363)i.x=359});S.v=18} // Schiebetüren: Schrank 66 tief
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
@@ -464,8 +465,8 @@ function makeDesk(){ // Schreibtisch 180×80, weiße Platte, graues Metall-C-Fu�
   part(g,B(44,2.5,14),kb,-12,H+1.65,D/2-22);part(g,B(6.5,3.5,11),kb,28,H+2.15,D/2-22);
   return g;
 }
-function makeWardrobe(){ // offener Kleiderschrank 200×58×201, beige, ohne Türen: links Fächer + Schubladen, rechts 2 Kleiderstangen
-  const g=new THREE.Group(),W=200,D=58,H=201,t=1.8;
+function makeWardrobe(){ // Kleiderschrank 200×66×202, beige: Korpus 58 tief (links Fächer + Schubladen, rechts 2 Kleiderstangen) + 2 beige Schiebetüren
+  const out=new THREE.Group(),g=new THREE.Group(),W=200,D=58,H=201,t=1.8;g.position.z=-4;out.add(g);
   const car=M({color:"#cfc6b5",roughness:.7}),back=M({color:"#c3b9a6",roughness:.8}),
     gls=M({color:"#d9d6cf",roughness:.15,transparent:true,opacity:.55}),
     rod=M({color:"#e8e8e6",metalness:.4,roughness:.3}),wire=M({color:"#b9b2a4",roughness:.5});
@@ -492,7 +493,12 @@ function makeWardrobe(){ // offener Kleiderschrank 200×58×201, beige, ohne Tü
   part(g,new THREE.CylinderGeometry(1,1,iw,10),rod,R,76,0).rotation.z=Math.PI/2;
   const pants=["#3d4148","#55595f","#6c7076","#3d4148","#5d6670","#2f3a55","#4a4e55","#2c3a52"];
   pants.forEach((c,i)=>part(g,B(8.5,58,3),FM(c,{roughness:.9}),R-iw/2+8+i*10.8,46,0));
-  return g;
+  // Schiebetüren: 2 Türen à ~101 cm, je mit Mittelfuge, Alu-Schiene oben und unten
+  const dr=M({color:"#c3b9a7",roughness:.55}),fug=M({color:"#a39985",roughness:.8}),alu=M({color:"#bdbab3",metalness:.5,roughness:.35});
+  part(out,B(W,4,8),alu,0,200,29);part(out,B(W,2,8),alu,0,1,29);
+  const door=(x,z)=>{part(out,B(101,195,1.9),dr,x,100.5,z);part(out,B(.5,195,.4),fug,x,100.5,z+1)};
+  door(-W/4-.5,27.5);door(W/4+.5,30.5);
+  return out;
 }
 function makeChair(){ // Gaming-Stuhl schwarz, Sitzhöhe ~50, Lehne ~85
   const g=new THREE.Group(),blk=FM("#1c1c1e",{roughness:.55,bumpScale:.1}),acc=FM("#232325",{roughness:.75,bumpScale:.3}),met=M({color:"#2a2a2a",metalness:.4,roughness:.4});
@@ -734,7 +740,7 @@ function makeNightstandB(){ // Nachttisch beige 45×40×48 mit Schublade, Messin
   part(g,RB(15,2.4,21,.4),M({color:"#9aa88c",roughness:.8}),10,49.2,5);
   part(g,new THREE.CylinderGeometry(3,3,6,20),M({color:"#f3ede3",roughness:.9}),10,53.4,5);
   return g}
-const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch beige",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank offen 200×58×201, beige",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
+const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch beige",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank 200×66×202 mit beigen Schiebetüren",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
 let items=[],sel=null;
 const selBox=new THREE.BoxHelper(undefined,0x0058a3);selBox.visible=false;scene.add(selBox);
 function initItems(){
