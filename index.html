@@ -89,7 +89,7 @@ addEventListener("resize",fullChk);document.addEventListener("fullscreenchange",
 const DEF={title:"Mein Zimmer",A:359,B:373,C:392,L:291,H:230,sw:2,knee:96,sd:104,
   dW:0,dO:274,dB:80,dH:200,wW:3,wO:161.5,wB:110,wS:80,wH:150,wc:"#ece7e3",fl:"marmor",hb:125,bw:160,ledc:"#2f4dff",
   items:[{t:"desk",x:130,z:40,r:0},{t:"chair",x:130,z:122,r:180},{t:"wardrobe",x:359,z:182,r:-90},{t:"bed",x:110,z:268,r:90},
-    {t:"rug",x:210,z:240,r:0},{t:"plant",x:262,z:32,r:0},
+    {t:"rug",x:205,z:240,r:0},{t:"plant",x:262,z:32,r:0},
     {t:"led",x:195,z:371.6,r:180,y:93},{t:"printer",x:362,z:330,r:-90},{t:"nightstandB",x:22,z:158,r:90},{t:"sunlamp",x:208,z:62,r:0,y:72}]};
 const KEY="zimmerplaner-raum";
 let S=structuredClone(DEF);
@@ -112,6 +112,7 @@ if(S.v<15){S.items=S.items.filter(i=>i.t!="sidetable");if(!S.items.some(i=>i.t==
   if(S.v<16){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==359)i.x=363});S.v=16} // offener Schrank nur 58 tief: an die Wand rücken
   if(S.v<17){Object.assign(S,{wW:3,wO:161.5,wB:110,wS:80,wH:150});S.v=17} // echtes Fenster: 110×150, Brüstung 80, 19,5 cm neben der Ecke
   if(S.v<18){S.items.forEach(i=>{if(i.t=="wardrobe"&&i.x==363)i.x=359});S.v=18} // Schiebetüren: Schrank 66 tief
+  if(S.v<19){S.items.forEach(i=>{if(i.t=="rug"&&i.x==210)i.x=205});S.v=19} // TVERSTED 240 lang: nicht unter den Schrank
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const NAMES=["Wand oben","Wand rechts","Wand unten","Wand links","Nische kurz","Nische lang"];
 const FLOORS={marmor:"Marmor hell",eiche:"Eiche hell",nuss:"Nussbaum",beton:"Beton",teppich:"Teppich beige"};
@@ -663,25 +664,24 @@ function makeMirror(){ // Bogenspiegel 60×170, schwarzer Rahmen
 let sr=1;const rnd=()=>(sr=sr*16807%2147483647)/2147483647;
 const oak=()=>M({color:"#b98a5e",roughness:.55});
 const lampLight=(g,x,y,z,k)=>{const l=new THREE.PointLight(0xffc98a,k,320,2);l.position.set(x,y,z);g.add(l)};
-function makeRug(){ // Teppich 230×160, flachgewebt meliert in Sand/Greige mit Rautenmuster und Terrakotta-Akzenten (pflegeleicht)
-  const g=new THREE.Group(),c=document.createElement("canvas");c.width=460;c.height=320;const x=c.getContext("2d");
-  x.fillStyle="#c9bca6";x.fillRect(0,0,460,320);
-  // Melange: dichte Fasern in Sand, Greige, Creme und Grau
-  const tones=["176,162,140","210,198,178","150,142,132","226,216,198","120,112,104"];
-  for(let i=0;i<26000;i++){x.fillStyle=`rgba(${tones[i%5]},.22)`;x.fillRect(Math.random()*460,Math.random()*320,2+Math.random()*3,1.5)}
-  // gewebtes Rautenmuster in Greige
-  x.strokeStyle="rgba(110,100,90,.30)";x.lineWidth=2;
-  for(let k=-320;k<460;k+=40){x.beginPath();x.moveTo(k,0);x.lineTo(k+320,320);x.stroke();x.beginPath();x.moveTo(k+320,0);x.lineTo(k,320);x.stroke()}
-  // kleine Terrakotta-Punkte in den Rauten
-  x.fillStyle="rgba(178,108,78,.55)";
-  for(let i=0;i<460;i+=40)for(let j=0;j<320;j+=40){x.beginPath();x.arc(i+20,j+20,2.4,0,Math.PI*2);x.fill()}
-  // Rand: dunkleres Greige-Band mit dünner Terrakotta-Linie
-  x.strokeStyle="#9b8f7d";x.lineWidth=20;x.strokeRect(10,10,440,300);
-  x.strokeStyle="#b26c4e";x.lineWidth=3;x.strokeRect(26,26,408,268);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(230,1.2,160),[FM("#ffffff",{bumpScale:.5}),FM("#ffffff",{bumpScale:.5}),M({map:t,roughness:1,bumpMap:fabTex,bumpScale:.6}),FM("#ffffff"),FM("#ffffff"),FM("#ffffff")]);
-  m.material.slice(0,2).concat(m.material.slice(3)).forEach(mm=>mm.color.set("#9b8f7d"));
-  m.position.y=.6;m.receiveShadow=true;g.add(m);return g}
+function makeRug(){ // IKEA TVERSTED Kurzflor beige 240×170, 1,6 cm stark: Berber-Look, dezentes Rautenmuster mit Grautönen, unterschiedliche Florhöhen
+  const g=new THREE.Group(),c=document.createElement("canvas"),PX=4;c.width=240*PX;c.height=170*PX;const x=c.getContext("2d"),W=c.width,H=c.height;
+  x.fillStyle="#d8cbb4";x.fillRect(0,0,W,H);
+  // dichter Flor: Fasern in Beige, Creme, Sand und Grau
+  const tones=["196,182,160","232,222,204","176,166,150","214,204,186","150,144,136"];
+  for(let i=0;i<90000;i++){x.fillStyle=`rgba(${tones[i%5]},.28)`;x.fillRect(Math.random()*W,Math.random()*H,1.5+Math.random()*2.5,1.5+Math.random()*2.5)}
+  // Berber-Rauten: weiche, leicht unregelmäßige Linien in Graubeige (tiefer geschnittener Flor)
+  const rw=26*PX,rh=34*PX;x.lineCap="round";
+  for(let pass=0;pass<2;pass++){x.strokeStyle=pass?"rgba(120,110,98,.22)":"rgba(140,130,116,.18)";x.lineWidth=pass?2.2*PX:4.2*PX;
+    for(let k=-H;k<W+H;k+=rw){x.beginPath();for(let s=0;s<=H;s+=8){const j=(Math.random()-.5)*2;s?x.lineTo(k+s*rw/rh+j,s):x.moveTo(k+j,0)}x.stroke();
+      x.beginPath();for(let s=0;s<=H;s+=8){const j=(Math.random()-.5)*2;s?x.lineTo(k-s*rw/rh+j,s):x.moveTo(k+j,0)}x.stroke()}}
+  // kleine graue Tupfer in den Rautenmitten
+  x.fillStyle="rgba(120,112,102,.25)";
+  for(let i=rw/2;i<W;i+=rw)for(let j=0;j<H;j+=rh){x.beginPath();x.ellipse(i,j+rh/2,1.6*PX,2.2*PX,0,0,Math.PI*2);x.fill()}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+  const side=FM("#b9ab94",{bumpScale:.6});
+  const m=new THREE.Mesh(new THREE.BoxGeometry(240,1.6,170),[side,side,M({map:t,roughness:1,bumpMap:fabTex,bumpScale:.9}),side,side,side]);
+  m.position.y=.8;m.receiveShadow=true;g.add(m);return g}
 function makeNightstand(){ // Nachttisch Eiche 45×40×50 mit Tischlampe und Buch
   const g=new THREE.Group(),w=oak(),blk=M({color:"#1a1a1a",roughness:.5});
   part(g,RB(45,38,40,1.2),w,0,31,0);
@@ -716,16 +716,26 @@ function plantLeaves(g,x,y,z,n,sz,seed){ // Blätterbüschel
   for(let i=0;i<n;i++){const a=rnd()*6.28,e=.3+rnd()*1,r=sz*(.2+rnd()*.5);
     const m=part(g,geo,i%3?lm:lm2,x+Math.cos(a)*r*Math.cos(e)*.8,y+r*Math.sin(e)*.9+sz*.1,z+Math.sin(a)*r*Math.cos(e)*.8);
     m.scale.set(sz*.16,sz*.035,sz*.3);m.rotation.set(-e*.6,-a+Math.PI/2,0)}}
-function makePlant(){ // große Zimmerpflanze ~145 cm im Keramiktopf
-  const g=new THREE.Group();
-  part(g,new THREE.CylinderGeometry(17,13,34,28),M({color:"#d6c6ad",roughness:.85,bumpMap:fabTex,bumpScale:.15}),0,17,0);
-  part(g,new THREE.CylinderGeometry(15.5,15.5,1,24),M({color:"#3b2d22",roughness:1}),0,33,0);
-  const tr=M({color:"#6e5a44",roughness:.9});sr=3;
-  for(let i=0;i<3;i++){const a=i*2.1,s=part(g,new THREE.CylinderGeometry(.9,1.3,70,6),tr,Math.cos(a)*4,68,Math.sin(a)*4);s.rotation.set(Math.sin(a)*.12,0,-Math.cos(a)*.12)}
-  const lm=M({color:"#486b3c",roughness:.6,side:THREE.DoubleSide}),lm2=M({color:"#5d7d47",roughness:.6,side:THREE.DoubleSide}),geo=new THREE.SphereGeometry(1,10,6);
-  for(let i=0;i<120;i++){const u=rnd(),v=rnd(),th=u*6.28,ph=Math.acos(2*v-1),r=12+rnd()*12;
-    const m=part(g,geo,i%2?lm:lm2,Math.cos(th)*Math.sin(ph)*r,115+Math.cos(ph)*r*.95,Math.sin(th)*Math.sin(ph)*r);
-    m.scale.set(4,.5,6.5);m.rotation.set(rnd()*1.2-.6,rnd()*6.28,rnd()*.8-.4)}
+function makePlant(){ // IKEA FEJKA Ficus künstlich, grünlaubig: 170 cm hoch, schwarzer Kunststofftopf Ø21
+  const g=new THREE.Group();sr=5;
+  part(g,new THREE.CylinderGeometry(10.5,8.8,19,32),M({color:"#1f1f20",roughness:.55}),0,9.5,0);
+  part(g,new THREE.TorusGeometry(10.3,.5,6,32),M({color:"#1f1f20",roughness:.55}),0,19,0).rotation.x=Math.PI/2;
+  part(g,new THREE.CylinderGeometry(9.8,9.8,.6,24),M({color:"#3a2e24",roughness:1}),0,17.8,0);
+  // drei leicht verdrehte Stämme, oben verzweigt
+  const tr=M({color:"#8a7a63",roughness:.9}),tips=[];
+  const branch=(x0,y0,z0,x1,y1,z1,r)=>{const a=new THREE.Vector3(x0,y0,z0),b=new THREE.Vector3(x1,y1,z1),l=a.distanceTo(b);
+    const m=part(g,new THREE.CylinderGeometry(r*.7,r,l,7),tr,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());tips.push(b)};
+  for(let i=0;i<3;i++){const a=i*2.094,cx=Math.cos(a)*2,cz=Math.sin(a)*2,tx=Math.cos(a+.8)*5,tz=Math.sin(a+.8)*5;
+    branch(cx,18,cz,tx,85,tz,1.3);
+    for(let k=0;k<4;k++){const b=a+k*1.6+rnd(),h=85+k*14+rnd()*8,len=16+rnd()*12;
+      branch(tx*.6,h-12,tz*.6,tx+Math.cos(b)*len,h+8,tz+Math.sin(b)*len*.75,.55)}}
+  // ca. 600 Blätter (oval, spitz), hellgrün, als Instanzen
+  const lg=new THREE.SphereGeometry(1,8,5);lg.scale(2.4,.18,4.6);lg.translate(0,0,3.6);
+  const cols=["#5f8f3a","#74a548","#4d7a30"],n=600,ims=cols.map(c=>{const im=new THREE.InstancedMesh(lg,M({color:c,roughness:.55,side:THREE.DoubleSide}),n/3);im.castShadow=im.receiveShadow=true;g.add(im);return im});
+  const o=new THREE.Object3D();
+  for(let i=0;i<n;i++){const t=tips[Math.floor(rnd()*tips.length)],r=4+rnd()*15,th=rnd()*6.28,ph=rnd()*2.2-.6;
+    o.position.set(t.x+Math.cos(th)*Math.cos(ph)*r,clamp(t.y+Math.sin(ph)*r*.8,70,166),t.z+Math.sin(th)*Math.cos(ph)*r*.75);
+    o.rotation.set(.3+rnd()*.9,th+rnd()*.8-.4,rnd()*.6-.3);o.scale.setScalar(.8+rnd()*.45);o.updateMatrix();ims[i%3].setMatrixAt(Math.floor(i/3),o.matrix)}
   return g}
 function makePlantS(){ // Bogenhanf ~85 cm
   const g=new THREE.Group();
@@ -853,25 +863,32 @@ function makeSunLamp(){ // Sonnenlampe (Sunset-Lampe) Messing/creme, steht auf d
   const l=new THREE.PointLight(0xff8a3c,.5,170,2);l.position.set(-50,92,-45);g.add(l);
   hd.rotation.y=.55; // Kopf zum Lichtkreis gedreht
   return g}
-function makeNightstandB(){ // Nachttisch beige 45×40×48 mit Schublade, Messinggriff, Keramik-Pilzlampe creme
+function makeNightstandB(){ // Nachttisch beige 45×40×48 mit Schublade, Messinggriff, Tischleuchte IKEA TÄRNABY
   const g=new THREE.Group(),w=M({color:"#816c4b",roughness:.6}),seam=M({color:"#857a68",roughness:.8}),
     brass=M({color:"#c9a45c",metalness:.85,roughness:.3});
   part(g,RB(45,30,40,1),w,0,33,0);                       // Korpus
   for(const sx of[-1,1])for(const sz of[-1,1]){const l=part(g,new THREE.CylinderGeometry(1.4,1,18,10),w,sx*18,9,sz*15);l.rotation.z=sx*.06;l.rotation.x=-sz*.06}
   part(g,B(43,.5,.6),seam,0,38,20);part(g,B(43,.5,.6),seam,0,28,20); // Schubladenfuge
   part(g,RB(12,1.4,1.4,.6),brass,0,33,20.6);             // Griff Messing
-  // Pilzlampe aus cremefarbener Keramik
-  const lb=M({color:"#efe6d6",roughness:.35});
-  part(g,new THREE.CylinderGeometry(6.5,7,1.6,28),lb,-8,48.8,-6);
-  part(g,new THREE.CylinderGeometry(1.4,1.6,22,12),lb,-8,59,-6);
-  part(g,new THREE.SphereGeometry(11,32,12,0,Math.PI*2,0,Math.PI/2),lb,-8,68,-6);
-  const d=new THREE.Mesh(new THREE.CircleGeometry(10.8,32),new THREE.MeshBasicMaterial({color:"#ffe2b8"}));d.rotation.x=Math.PI/2;d.position.set(-8,67.9,-6);g.add(d);
-  lampLight(g,-8,64,-6,.45);
+  // IKEA TÄRNABY Tischleuchte dimmbar beige: 25 cm hoch, Fuß Ø15 (Stahl, beige), Glasschirm 10 cm breit im Petroleumlampen-Stil, Kerzen-LED braun-klar
+  const tl=new THREE.Group();tl.position.set(-9,48,-6);g.add(tl);
+  const lb=M({color:"#e4d8c4",roughness:.4,metalness:.1}),nk=M({color:"#c8c6c0",metalness:.8,roughness:.25});
+  const fp=[[0,0],[7.5,0],[7.5,.6],[7,1.6],[5.5,3.2],[3,4.4],[1.6,5.2],[1.4,6.5],[0,6.5]].map(([a,b])=>new THREE.Vector2(a,b));
+  part(tl,new THREE.LatheGeometry(fp,40),lb,0,0,0);                       // gewölbter Fuß
+  part(tl,new THREE.CylinderGeometry(1.8,1.8,1.4,16),nk,0,7.2,0);          // Fassungsring
+  for(let i=0;i<3;i++){const a=i*2.094,p=part(tl,new THREE.CylinderGeometry(.18,.18,3,6),nk,Math.cos(a)*3.2,8.6,Math.sin(a)*3.2);p.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5)}
+  const dk=part(tl,new THREE.CylinderGeometry(1.2,1.2,.6,14),nk,5.6,3.6,0);dk.rotation.z=Math.PI/2; // Dimmrad seitlich
+  const gp=[[3.6,0],[4.6,1.5],[5,4],[4.8,6.5],[3.6,9],[2.4,11],[2,13],[2.2,15],[2.5,16],[2.3,16.4]].map(([a,b])=>new THREE.Vector2(a,b));
+  const sh=new THREE.Mesh(new THREE.LatheGeometry(gp,40),M({color:"#f1e6d2",roughness:.12,transparent:true,opacity:.42,side:THREE.DoubleSide,emissive:"#ffcf8a",emissiveIntensity:.18}));
+  sh.position.y=8.6;tl.add(sh);                                              // Glasschirm mit abgerundeter Spitze
+  part(tl,new THREE.CylinderGeometry(.8,.8,2.2,12),M({color:"#e9e4da",roughness:.6}),0,9.6,0);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(1.4,16,12),new THREE.MeshBasicMaterial({color:"#ffb45a"}));bulb.scale.set(1,2.1,1);bulb.position.y=13.2;tl.add(bulb); // Kerzen-LED
+  lampLight(tl,0,13,0,.45);
   // Buch und Kerze
   part(g,RB(15,2.4,21,.4),M({color:"#9aa88c",roughness:.8}),10,49.2,5);
   part(g,new THREE.CylinderGeometry(3,3,6,20),M({color:"#f3ede3",roughness:.9}),10,53.4,5);
   return g}
-const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch beige",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich 230×160",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Zimmerpflanze",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank 200×66×202 mit beigen Schiebetüren",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
+const MODELS={printer:{name:"Drucker HP OfficeJet 8020 auf Kommode",make:makePrinter,ao:.4},sunlamp:{name:"Sonnenlampe",make:makeSunLamp,soft:true},nightstandB:{name:"Nachttisch beige mit Lampe IKEA TÄRNABY",make:makeNightstandB,ao:.45},beanbag:{name:"Sitzsack Bouclé",make:makeBeanbag,ao:.5},sidetable:{name:"Satztische",make:makeSideTable,ao:.35},lowboard:{name:"Lowboard 160×40",make:makeLowboard,ao:.5},led:{name:"LED-Leiste",make:makeLed,wall:true,soft:true},sconce:{name:"Wandleuchte",make:makeSconce,wall:true,soft:true},rug:{name:"Teppich IKEA TVERSTED 240×170 beige",make:makeRug,soft:true},nightstand:{name:"Nachttisch",make:makeNightstand,ao:.45},sideboard:{name:"Sideboard 160×40",make:makeSideboard,ao:.5},plant:{name:"Ficus IKEA FEJKA 170 cm",make:makePlant,ao:.4},plantS:{name:"Bogenhanf",make:makePlantS,ao:.35},lamp:{name:"Stehlampe",make:makeLamp,ao:.3},curtain:{name:"Vorhang",make:makeCurtain,wall:true,soft:true},mirror:{name:"Spiegel 60×170",make:makeMirror,wall:true},chair:{name:"Gaming-Stuhl",make:makeChair,ao:.35},wardrobe:{name:"Kleiderschrank 200×66×202 mit beigen Schiebetüren",make:makeWardrobe,ao:.6},bed:{get name(){return "Bett "+S.bw+"×200"},make:makeBed,ao:.55},desk:{name:"Schreibtisch 180×80",make:makeDesk,ao:.15}};
 let items=[],sel=null;
 const selBox=new THREE.BoxHelper(undefined,0x0058a3);selBox.visible=false;scene.add(selBox);
 function initItems(){
