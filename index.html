@@ -63,7 +63,7 @@ canvas{display:block;touch-action:none}
   <main id="main">
     <div id="labels"></div>
     <div id="zoom"><button class="ib" id="zin" aria-label="Hineinzoomen">+</button><button class="ib" id="zout" aria-label="Herauszoomen">−</button></div>
-    <div id="hint">W A S D oder Pfeiltasten: gehen · Ziehen: umsehen</div>
+    <div id="hint">W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen</div>
     <div id="bar">
       <button data-m="doll">Puppenhaus</button>
       <button data-m="top">Draufsicht</button>
@@ -404,7 +404,7 @@ $("ledc").oninput=e=>{S.ledc=e.target.value;save();applyNight()};
 // ---------- Ansichten ----------
 let mode="doll",yaw=0,pitch=0;const keys={};
 function setMode(m,wi){
-  mode=m;const c=new THREE.Vector3(G.W/2,0,G.D/2),R=Math.hypot(G.W,G.D);
+  mode=m;const c=new THREE.Vector3(G.W/2,0,G.D/2),R=Math.hypot(G.W,G.D);if(m!="walk"){if(document.pointerLockElement)document.exitPointerLock();if(look){look=false;setHint()}}
   ctl.enabled=m!="walk";ctl.enableRotate=m!="top";
   document.querySelectorAll("#bar [data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==m));
   $("side").classList.toggle("on",m=="side");if(m!="side")$("side").value="";
@@ -427,10 +427,18 @@ const zoom=f=>{if(mode=="walk"){cam.fov=clamp(cam.fov*f,30,95);cam.updateProject
 $("zin").onclick=()=>zoom(.85);$("zout").onclick=()=>zoom(1.18);
 
 // Hinbewegen
-let drag=null;
-ren.domElement.addEventListener("pointerdown",e=>{if(mode=="walk"){drag=[e.clientX,e.clientY];ren.domElement.setPointerCapture(e.pointerId)}});
-ren.domElement.addEventListener("pointermove",e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=clamp(pitch+(e.clientY-drag[1])*.005,-1.2,1.2);drag=[e.clientX,e.clientY]});
-ren.domElement.addEventListener("pointerup",()=>drag=null);
+// Umsehen wie im Spiel: einmal ins Bild klicken, dann Maus bewegen (ohne Ziehen); Esc gibt die Maus frei
+const locked=()=>document.pointerLockElement===ren.domElement;let look=false; // look: Ersatz, falls der Browser die Maus nicht fangen lässt
+const setHint=()=>{$("hint").textContent=look?"W A S D oder Pfeiltasten: gehen · Maus bewegen: umsehen · Klicken: Umsehen aus":"W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen"};
+ren.domElement.addEventListener("pointerdown",e=>{if(mode!="walk"||locked())return;
+  const fb=()=>{look=true;setHint()};
+  if(look){look=false;setHint();return}
+  if(!ren.domElement.requestPointerLock)return fb();
+  try{const p=ren.domElement.requestPointerLock();if(p&&p.catch)p.catch(fb)}catch(err){fb()}});
+document.addEventListener("pointerlockerror",()=>{if(mode=="walk"&&!look){look=true;setHint()}});
+document.addEventListener("mousemove",e=>{if(mode!="walk"||!(locked()||look))return;
+  yaw-=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0025,-1.45,1.45)});
+document.addEventListener("pointerlockchange",()=>{$("hint").textContent=locked()?"W A S D oder Pfeiltasten: gehen · Maus bewegen: umsehen · Esc: Maus freigeben":"W A S D oder Pfeiltasten: gehen · Ins Bild klicken: mit der Maus umsehen"});
 ren.domElement.addEventListener("wheel",e=>{if(mode=="walk"){keys._w=-Math.sign(e.deltaY)*12;e.preventDefault()}},{passive:false});
 addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;keys[e.key.toLowerCase()]=1;if(mode=="walk"&&e.key.startsWith("Arrow"))e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
